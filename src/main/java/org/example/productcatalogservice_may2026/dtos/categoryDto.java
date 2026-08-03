@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Setter
 @Getter
-public class categoryDto {
+public class CategoryDto {
     private Long Id;
     private String name;
     private String description;

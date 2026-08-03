@@ -1,13 +1,13 @@
 package org.example.productcatalogservice_may2026.controllers;
+import org.example.productcatalogservice_may2026.dtos.CategoryDto;
 import org.example.productcatalogservice_may2026.dtos.ProductDto;
-import org.example.productcatalogservice_may2026.models.Category;
 import org.example.productcatalogservice_may2026.models.Product;
 import org.example.productcatalogservice_may2026.services.IProductService;
-import org.example.productcatalogservice_may2026.services.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 //todo:Add put,patch,delete and read about restTemplate
@@ -19,6 +19,7 @@ import java.util.List;
 public class ProductController {
 
     @Autowired
+    //above annotation works as initialization during creation of this class object
     private IProductService productService;
 
     @GetMapping("/products")
@@ -33,13 +34,21 @@ public class ProductController {
     }
 
     @GetMapping("/products/{ID}")
-    public ProductDto getProductById(@PathVariable("ID")Long ProductId)
+    public ResponseEntity<ProductDto> getProductById(@PathVariable("ID")Long productId)
     {
 //        ProductDto product =new ProductDto();
 //        product.setId(ProductId);
 //        return product;
+        if(productId <=0L){
+            return new ResponseEntity<>(null,HttpStatus.BAD_REQUEST);
+        }
 
-        return null;
+        Product product=productService.getProductById(productId);
+        if(product!=null){
+            ProductDto productDto= from(product);
+            return new ResponseEntity<>(productDto, HttpStatus.OK);
+        }
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 //    @GetMapping("/products/{catId}/{prodId}")
 //    public Product getProductById(@PathVariable("catId") Long categoryId,@PathVariable("prodId")Long ProductId){
@@ -55,5 +64,23 @@ public class ProductController {
     {
         return input;
     }
+
+
+
+    private ProductDto from(Product product) {
+        ProductDto productDto = new ProductDto();
+        productDto.setName(product.getName());
+        productDto.setId(product.getId());
+        productDto.setDescription(product.getDescription());
+        productDto.setPrice(product.getPrice());
+        productDto.setImageUrl(product.getImageUrl());
+        if(product.getCategory() != null) {
+            CategoryDto categoryDto = new CategoryDto();
+            categoryDto.setDescription(product.getCategory().getDescription());
+            categoryDto.setName(product.getCategory().getName());
+            categoryDto.setId(product.getCategory().getId());
+            productDto.setCategory(categoryDto);
+        }
+        return productDto; }
 
 }
